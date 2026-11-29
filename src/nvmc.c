@@ -9,9 +9,6 @@
 #define NVMC_STORAGE_ADDR   0x000D0000
 #define NVMC_PAGE_SIZE      4096
 
-/* hsv_color_t is exactly one 32-bit word, so it is written to flash as is.
- * The page is used as a log: every save goes to the next erased word and the
- * page is erased only when it is full (once per 1024 saves). */
 #define RECORD_COUNT        (NVMC_PAGE_SIZE / sizeof(hsv_color_t))
 #define ERASED_WORD         0xFFFFFFFF
 #define HEADER_MAGIC        0x48535631      //our magic word which is header for our flash-written HSV
