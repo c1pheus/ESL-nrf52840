@@ -13,3 +13,9 @@ bool gpiote_take_double_click(void);
 
 bool gpiote_button_is_pressed(void);
 
+void gpiote_save_timer_start(void);
+
+void gpiote_save_timer_cancel(void);
+
+bool gpiote_take_save_request(void);
+

@@ -8,6 +8,7 @@
 #include "pwm.h"
 #include "gpiote.h"
 #include "log.h"
+#include "nvmc.h"
 
 #define PARAMETER_STEP_TICKS       20
 #define HUE_BLINK_HALF_PERIOD      50
@@ -57,6 +58,15 @@ static void next_input_mode(void)
             g_input_mode = INPUT_MODE_NONE;
             NRF_LOG_WARNING("Invalid input mode! Please select one");
             break;
+    }
+//Input mode NONE finishes power cycle, enabling TIMER1 for confirmation, then write colour into flash
+    if (g_input_mode == INPUT_MODE_NONE)
+    {
+        gpiote_save_timer_start();
+    }
+    else
+    {
+        gpiote_save_timer_cancel();
     }
 
     g_parameter_hold_ticks = 0;
@@ -152,6 +162,7 @@ static void process_control_tick(void)
 int main(void)
 {
     uint32_t err_code;
+    hsv_color_t saved_color;
 
     err_code = log_init();
     if (err_code != NRF_SUCCESS)
@@ -165,6 +176,13 @@ int main(void)
     NRF_LOG_INFO("HSV picker started!");
 
     hsv_init();
+
+    //after a power cycle continue with the last saved color
+    if (nvmc_load_color(&saved_color))
+    {
+        hsv_set_current(saved_color);
+        NRF_LOG_INFO("The colour succesfully restored from flash! :)");
+    }
 
     err_code = pwm_init();
     if (err_code != NRF_SUCCESS)
@@ -188,6 +206,14 @@ int main(void)
         if (gpiote_take_double_click())
         {
             next_input_mode();
+        }
+
+        if (gpiote_take_save_request())
+        {
+            if (nvmc_save_color(hsv_get_current()))
+            {
+                NRF_LOG_INFO("The colour succesfully writed into flash! :)");
+            }
         }
 
         if (gpiote_take_control_ticks())

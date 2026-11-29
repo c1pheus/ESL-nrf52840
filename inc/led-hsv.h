@@ -30,5 +30,7 @@ void hsv_adjust(input_mode_t mode);
 
 hsv_color_t hsv_get_current(void);
 
+void hsv_set_current(hsv_color_t color);
+
 rgb_color_t hsv_to_rgb(hsv_color_t color);
 

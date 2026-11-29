@@ -121,6 +121,36 @@ hsv_color_t hsv_get_current(void)
 }
 
 
+//restore the color
+void hsv_set_current(hsv_color_t color)
+{
+    uint16_t hue_index = (uint16_t)(color.hue_tenths / 36);
+
+    if (hue_index > HSV_MAX_INDEX)
+    {
+        hue_index = HSV_MAX_INDEX;
+    }
+
+    if (color.saturation > HSV_MAX_INDEX)
+    {
+        color.saturation = HSV_MAX_INDEX;
+    }
+
+    if (color.value > HSV_MAX_INDEX)
+    {
+        color.value = HSV_MAX_INDEX;
+    }
+
+    g_hue_index = (uint8_t)hue_index;
+    g_saturation_index = color.saturation;
+    g_value_index = color.value;
+
+    g_hue_increasing = (g_hue_index < HSV_MAX_INDEX);
+    g_saturation_increasing = (g_saturation_index < HSV_MAX_INDEX);
+    g_value_increasing = (g_value_index < HSV_MAX_INDEX);
+}
+
+
 rgb_color_t hsv_to_rgb(hsv_color_t color)
 {
     rgb_color_t rgb;
