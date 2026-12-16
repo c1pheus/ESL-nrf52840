@@ -9,6 +9,7 @@ SDK_ROOT := $(abspath $(SDK_ROOT))
 PROJ_DIR := $(CURDIR)
 
 LINKER_SCRIPT := usb_logs_gcc_nrf52.ld
+ESTC_USB_CLI_ENABLED ?= 1
 
 
 SRC_FILES += \
@@ -74,6 +75,19 @@ SRC_FILES += \
   $(PROJ_DIR)/src/log.c \
   $(PROJ_DIR)/src/nvmc.c \
   $(PROJ_DIR)/src/pwm.c
+ifneq ($(ESTC_USB_CLI_ENABLED),0)
+SRC_FILES += \
+  $(SDK_ROOT)/components/libraries/cli/cdc_acm/nrf_cli_cdc_acm.c \
+  $(PROJ_DIR)/src/usb_cli.c \
+  $(PROJ_DIR)/src/cli_commands.c \
+  $(PROJ_DIR)/src/colors.c
+endif
+
+# The log backend needs the USB event queue, but this SDK file has "#error" if the queue is on.
+# The file does not use the queue itself, so only this file is built with the queue disabled.
+ifneq ($(ESTC_USB_CLI_ENABLED),0)
+$(OUTPUT_DIRECTORY)/nrf52840_xxaa/nrf_cli_cdc_acm.c.o: CFLAGS += -DAPP_USBD_CONFIG_EVENT_QUEUE_ENABLE=0
+endif
 
 INC_FOLDERS += \
   $(PROJ_DIR) \
@@ -93,6 +107,7 @@ INC_FOLDERS += \
   $(SDK_ROOT)/external/utf_converter \
   $(SDK_ROOT)/modules/nrfx/drivers/include \
   $(SDK_ROOT)/components/libraries/cli \
+  $(SDK_ROOT)/components/libraries/cli/cdc_acm \
   $(SDK_ROOT)/components/libraries/queue \
   $(SDK_ROOT)/components/libraries/pwr_mgmt \
   $(SDK_ROOT)/components/libraries/mem_manager \
@@ -142,6 +157,7 @@ CFLAGS += -DAPP_TIMER_V2
 CFLAGS += -DAPP_TIMER_V2_RTC1_ENABLED
 CFLAGS += -DBOARD_PCA10059
 CFLAGS += -DCONFIG_GPIO_AS_PINRESET
+CFLAGS += -DESTC_USB_CLI_ENABLED=$(ESTC_USB_CLI_ENABLED)
 CFLAGS += -DFLOAT_ABI_HARD
 CFLAGS += -DMBR_PRESENT
 CFLAGS += -DNRF52840_XXAA

@@ -24,5 +24,6 @@ uint32_t log_init(void)
 void log_process(void)
 {
     (void)NRF_LOG_PROCESS();
+
     LOG_BACKEND_USB_PROCESS();
 }

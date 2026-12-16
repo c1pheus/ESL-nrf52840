@@ -241,3 +241,76 @@ rgb_color_t hsv_to_rgb(hsv_color_t color)
 
     return rgb;
 }
+
+
+//opposite to hsv_to_rgb: rgb is in percent, hue is returned in tenths of degree
+hsv_color_t rgb_to_hsv(rgb_color_t color)
+{
+    hsv_color_t hsv;
+
+    int32_t red = color.red;
+    int32_t green = color.green;
+    int32_t blue = color.blue;
+
+    int32_t max = red;
+    int32_t min = red;
+    int32_t hue;
+
+    if (green > max)
+    {
+        max = green;
+    }
+
+    if (blue > max)
+    {
+        max = blue;
+    }
+
+    if (green < min)
+    {
+        min = green;
+    }
+
+    if (blue < min)
+    {
+        min = blue;
+    }
+
+    int32_t delta = max - min;
+
+    if (delta == 0)
+    {
+        hue = 0;
+    }
+    else if (max == red)
+    {
+        hue = (600 * (green - blue)) / delta;
+    }
+    else if (max == green)
+    {
+        hue = 1200 + (600 * (blue - red)) / delta;
+    }
+    else
+    {
+        hue = 2400 + (600 * (red - green)) / delta;
+    }
+
+    if (hue < 0)
+    {
+        hue += 3600;
+    }
+
+    hsv.hue_tenths = (uint16_t)hue;
+    hsv.value = (uint8_t)max;
+
+    if (max == 0)
+    {
+        hsv.saturation = 0;
+    }
+    else
+    {
+        hsv.saturation = (uint8_t)((delta * 100) / max);
+    }
+
+    return hsv;
+}

@@ -34,3 +34,6 @@ void hsv_set_current(hsv_color_t color);
 
 rgb_color_t hsv_to_rgb(hsv_color_t color);
 
+// rgb values are in percent (0..100), the same as in hsv_to_rgb
+hsv_color_t rgb_to_hsv(rgb_color_t color);
+

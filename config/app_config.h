@@ -30,6 +30,12 @@
 #ifndef APP_CONFIG_H
 #define APP_CONFIG_H
 
+// 1 - second USB port with the command line interface, 0 - without it.
+// Set from the command line: make ESTC_USB_CLI_ENABLED=0
+#ifndef ESTC_USB_CLI_ENABLED
+#define ESTC_USB_CLI_ENABLED 1
+#endif
+
 // <e> NRF_LOG_BACKEND_UART_ENABLED - nrf_log_backend_uart - Log UART backend
 //==========================================================
 #ifndef NRF_LOG_BACKEND_UART_ENABLED
@@ -116,8 +122,13 @@
 #endif
 
 // <o> LOG_BACKEND_USB_INIT_STACK - Init the USB stack during USB log backend init procedure
+// With the CLI the USB stack is initialized by usb_cli.c (see usb_cli_init), not by the log backend
 #ifndef LOG_BACKEND_USB_INIT_STACK
+#if ESTC_USB_CLI_ENABLED
+#define LOG_BACKEND_USB_INIT_STACK 0
+#else
 #define LOG_BACKEND_USB_INIT_STACK 1
+#endif
 #endif
 
 // <o> LOG_BACKEND_USB_UTILIZE_POWER_EVENTS - Start the USB backend based on power
@@ -126,5 +137,24 @@
 #endif
 
 // </e>
+
+#if ESTC_USB_CLI_ENABLED
+
+// nrf_cli_cdc_acm.c keeps received bytes in nrf_queue
+#define NRF_QUEUE_ENABLED 1
+// these commands need nrf_cli.c, which is not used
+#define NRF_QUEUE_CLI_CMDS 0
+
+#define NRF_CLI_CDC_ACM_ENABLED 1
+
+// The log port uses interfaces 0, 1 and endpoints IN2, IN1, OUT1,
+// so the CLI port gets the next free ones.
+#define NRF_CLI_CDC_ACM_COMM_INTERFACE 2
+#define NRF_CLI_CDC_ACM_COMM_EPIN NRF_DRV_USBD_EPIN4
+#define NRF_CLI_CDC_ACM_DATA_INTERFACE 3
+#define NRF_CLI_CDC_ACM_DATA_EPIN NRF_DRV_USBD_EPIN3
+#define NRF_CLI_CDC_ACM_DATA_EPOUT NRF_DRV_USBD_EPOUT3
+
+#endif // ESTC_USB_CLI_ENABLED
 
 #endif

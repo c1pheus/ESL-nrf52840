@@ -9,6 +9,7 @@
 #include "gpiote.h"
 #include "log.h"
 #include "nvmc.h"
+#include "usb_cli.h"
 
 #define PARAMETER_STEP_TICKS       20
 #define HUE_BLINK_HALF_PERIOD      50
@@ -164,6 +165,9 @@ int main(void)
     uint32_t err_code;
     hsv_color_t saved_color;
 
+    //USB stack must be ready before the log adds its port
+    usb_cli_init();
+
     err_code = log_init();
     if (err_code != NRF_SUCCESS)
     {
@@ -172,6 +176,9 @@ int main(void)
             __WFE();
         }
     }
+
+    //the CLI port is added after the log port
+    usb_cli_start();
 
     NRF_LOG_INFO("HSV picker started!");
 
@@ -220,6 +227,8 @@ int main(void)
         {
             process_control_tick();
         }
+
+        usb_cli_process();
 
         log_process();
         __WFE();

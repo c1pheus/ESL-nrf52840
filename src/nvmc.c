@@ -9,6 +9,9 @@
 #define NVMC_STORAGE_ADDR   0x000D0000
 #define NVMC_PAGE_SIZE      4096
 
+/* hsv_color_t is exactly one 32-bit word, so it is written to flash as is.
+ * The page is used as a log: every save goes to the next erased word and the
+ * page is erased only when it is full (once per 1024 saves). */
 #define RECORD_COUNT        (NVMC_PAGE_SIZE / sizeof(hsv_color_t))
 #define ERASED_WORD         0xFFFFFFFF
 #define HEADER_MAGIC        0x48535631      //our magic word which is header for our flash-written HSV
@@ -149,4 +152,79 @@ bool nvmc_save_color(hsv_color_t color)
     ++g_free_slot;
 
     return true;
+}
+
+
+/* Second page: header (magic + size) followed by the data.
+ * Every save erases the page and writes everything again.
+ * The magic is written last, so a power loss in the middle of a save
+ * leaves a page without magic and the old data is simply ignored. */
+#define BLOB_STORAGE_ADDR   0x000D1000
+#define BLOB_MAGIC          0x424C4F42      //"BLOB"
+#define BLOB_HEADER_WORDS   2
+
+static const uint32_t *const g_blob = (const uint32_t *)BLOB_STORAGE_ADDR;
+
+static void blob_write_word(uint32_t index, uint32_t word)
+{
+    nrfx_nvmc_word_write(BLOB_STORAGE_ADDR + index * sizeof(uint32_t), word);
+
+    while (!nrfx_nvmc_write_done_check())
+    {
+    }
+}
+
+static bool blob_size_is_valid(uint32_t size)
+{
+    return ((size % sizeof(uint32_t)) == 0) &&
+           ((size + BLOB_HEADER_WORDS * sizeof(uint32_t)) <= NVMC_PAGE_SIZE);
+}
+
+bool nvmc_load_blob(void *data, uint32_t size)
+{
+    if (!blob_size_is_valid(size))
+    {
+        return false;
+    }
+
+    if ((g_blob[0] != BLOB_MAGIC) || (g_blob[1] != size))
+    {
+        return false;
+    }
+
+    memcpy(data, &g_blob[BLOB_HEADER_WORDS], size);
+
+    return true;
+}
+
+bool nvmc_save_blob(const void *data, uint32_t size)
+{
+    if (!blob_size_is_valid(size))
+    {
+        return false;
+    }
+
+    if (nrfx_nvmc_page_erase(BLOB_STORAGE_ADDR) != NRFX_SUCCESS)
+    {
+        return false;
+    }
+
+    while (!nrfx_nvmc_write_done_check())
+    {
+    }
+
+    for (uint32_t i = 0; i < (size / sizeof(uint32_t)); ++i)
+    {
+        uint32_t word;
+
+        //data may be not 4-byte aligned, so copy it word by word
+        memcpy(&word, (const uint8_t *)data + i * sizeof(uint32_t), sizeof(word));
+
+        blob_write_word(BLOB_HEADER_WORDS + i, word);
+    }
+
+    blob_write_word(1, size);
+    blob_write_word(0, BLOB_MAGIC);
+
+    return memcmp(&g_blob[BLOB_HEADER_WORDS], data, size) == 0;
 }
