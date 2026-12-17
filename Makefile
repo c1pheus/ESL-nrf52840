@@ -82,9 +82,6 @@ SRC_FILES += \
   $(PROJ_DIR)/src/cli_commands.c \
   $(PROJ_DIR)/src/colors.c
 endif
-
-# The log backend needs the USB event queue, but this SDK file has "#error" if the queue is on.
-# The file does not use the queue itself, so only this file is built with the queue disabled.
 ifneq ($(ESTC_USB_CLI_ENABLED),0)
 $(OUTPUT_DIRECTORY)/nrf52840_xxaa/nrf_cli_cdc_acm.c.o: CFLAGS += -DAPP_USBD_CONFIG_EVENT_QUEUE_ENABLE=0
 endif
