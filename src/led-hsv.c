@@ -57,10 +57,10 @@ static void next_input_mode(void)
 
         default:
             g_input_mode = INPUT_MODE_NONE;
-            NRF_LOG_WARNING("Invalid input mode! Please select one");
+            NRF_LOG_WARNING("Invalid input mode!");
             break;
     }
-//Input mode NONE finishes power cycle, enabling TIMER1 for confirmation, then write colour into flash
+
     if (g_input_mode == INPUT_MODE_NONE)
     {
         gpiote_save_timer_start();
