@@ -28,8 +28,8 @@
 #define PRINT_SIZE          128
 #define TX_RETRY_COUNT      200000  //If TX/RX of usb is busy we'll wait TX_RETRY_COUNT ms'
 
-#define KEY_BACKSPACE       0x08
-#define KEY_DELETE          0x7F
+#define KEY_BACKSPACE       0x08 //codes of picocom
+#define KEY_DELETE          0x7F //codes of picocom
 //SDK transport here
 NRF_CLI_CDC_ACM_DEF(g_transport);
 
