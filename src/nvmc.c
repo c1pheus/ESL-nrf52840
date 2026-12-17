@@ -124,7 +124,7 @@ bool nvmc_save_color(hsv_color_t color)
     //IF THE COLOUR ARE SAME DO NOTHING
     if (g_have_last && (memcmp(&g_last, &color, sizeof(color)) == 0))
     {
-        return false;
+        return true;
     }
 
    //if the page is full, erasing it!
