@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include <string.h>
 #include <strings.h>
+#include "nvmc.h"
 
 #include "cli_commands.h"
 #include "colors.h"
@@ -197,7 +198,16 @@ static void add_color(const char *name, hsv_color_t hsv)
         print_colors_status(status, name);
     }
 }
+//save colour into flash after command
+static void set_color(hsv_color_t hsv)
+{
+    hsv_set_current(hsv);
 
+    if (!nvmc_save_color(hsv_get_current()))
+    {
+        usb_cli_print("can't write current colour into flash!\r\n");
+    }
+}
 static bool cmd_rgb(char *args[])
 {
     hsv_color_t hsv;
@@ -207,7 +217,7 @@ static bool cmd_rgb(char *args[])
         return false;
     }
 
-    hsv_set_current(hsv);
+    set_color(hsv);
     usb_cli_print("Colour succesfuly set to R=%s G=%s B=%s\r\n", args[0], args[1], args[2]);
 
     return true;
@@ -222,7 +232,7 @@ static bool cmd_hsv(char *args[])
         return false;
     }
 
-    hsv_set_current(hsv);
+    set_color(hsv);
     usb_cli_print("Colour succesfully set to H=%s S=%s V=%s\r\n", args[0], args[1], args[2]);
 
     return true;
@@ -305,7 +315,7 @@ static bool cmd_apply_color(char *args[])
 
     if (status == COLORS_OK)
     {
-        hsv_set_current(hsv);
+         set_color(hsv);
         usb_cli_print("Colour %s applied!\r\n", args[0]);
     }
     else
